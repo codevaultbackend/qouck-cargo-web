@@ -1,26 +1,629 @@
 @import "tailwindcss";
 
+/* =========================================================
+   1. DESIGN SYSTEM — FIGMA TOKENS
+========================================================= */
+
+@theme {
+  /* Colors */
+
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-off-white: #f8f8f8;
+  --color-text-secondary: #484848;
+  --color-stroke: #e8e8e8;
+  --color-caption: #999999;
+  --color-cargo-green: #08c900;
+
+  /* Font family — Urbanist */
+
+  --font-sans: var(--font-quick-cargo), Arial, sans-serif;
+
+  /* Typography */
+
+  --text-text: 64px;
+  --text-text--line-height: 1.1;
+
+  --text-h1: 48px;
+  --text-h1--line-height: 1.1;
+
+  --text-h2: 36px;
+  --text-h2--line-height: 1.2;
+
+  --text-h3: 32px;
+  --text-h3--line-height: 1.2;
+
+  --text-h4: 24px;
+  --text-h4--line-height: 1.3;
+
+  --text-h5: 20px;
+  --text-h5--line-height: 1.3;
+
+  --text-cta: 16px;
+  --text-cta--line-height: 1.3;
+
+  --text-body: 16px;
+  --text-body--line-height: 1.3;
+
+  --text-body-small: 14px;
+  --text-body-small--line-height: 1.3;
+
+  /* Quick Cargo typography */
+
+  --text-q-body: 16px;
+  --text-q-body--line-height: 22px;
+
+  --text-q-cta: 16px;
+  --text-q-cta--line-height: 1.25;
+  --text-q-cta--font-weight: 600;
+  --text-q-cta--letter-spacing: 0px;
+
+  --text-q-h3: 32px;
+  --text-q-h3--line-height: 1.2;
+
+  --text-q-body-small: 14px;
+  --text-q-body-small--line-height: 1.2;
+
+  --text-q-display: 118px;
+  --text-q-display--line-height: 1;
+
+  /* Display — backward compatibility */
+
+  --text-display: 118px;
+  --text-display--line-height: 1;
+
+  /* Border radius */
+
+  --radius-logo: 12px;
+  --radius-card: 20px;
+  --radius-panel: 40px;
+  --radius-pill: 999px;
+
+  /* Hero component spacing */
+
+  --spacing-hero-button: 52px;
+  --spacing-hero-button-padding: 20px;
+  --spacing-hero-action-gap: 20px;
+  --spacing-hero-description: 24px;
+  --spacing-hero-actions: 28px;
+
+  /* Navbar component spacing */
+
+  --spacing-navbar-logo: 52px;
+  --spacing-navbar-gap: 24px;
+
+  /* Letter spacing */
+
+  --tracking-display: -0.065em;
+  --tracking-hero-body: -0.025em;
+
+  /* Shadows */
+
+  --shadow-navigation: 0 4px 24px rgb(0 0 0 / 5%);
+  --shadow-dropdown: 0 12px 40px rgb(0 0 0 / 8%);
+
+  /* Animation easing */
+
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+/* =========================================================
+   2. GLOBAL LAYOUT TOKENS
+========================================================= */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --page-width: 1440px;
+  --page-gutter: clamp(20px, 5vw, 72px);
+
+  --section-spacing: clamp(64px, 10vw, 160px);
+
+  --card-gap: clamp(12px, 2vw, 24px);
+  --card-padding: clamp(20px, 2.5vw, 32px);
+
+  /* Navbar */
+
+  --navbar-height: 84px;
+
+
+  /* =======================================================
+     HERO SECTION
+  ======================================================= */
+
+  /* Hero layout */
+
+  --hero-layout-width: 2048px;
+  --hero-layout-gutter: 5%;
+
+  --hero-fluid-height: min(81vw, 1659px);
+
+  --hero-fluid-display: clamp(
+    64px,
+    7.8vw,
+    160px
+  );
+
+  --hero-fluid-content-top: clamp(
+    160px,
+    17vw,
+    348px
+  );
+
+  --hero-content-width: 66%;
+
+  /* Hero artwork */
+
+  --hero-fluid-artwork: 37%;
+  --hero-artwork-right: 1.5%;
+
+  /* Hero parcel artwork */
+
+  --hero-parcel-size: 1.55em;
+  --hero-parcel-gap: 0.65em;
+  --hero-parcel-offset: -0.35em;
+  --hero-parcel-vertical: 46%;
+
+  /* Crane animation */
+
+  --crane-lift: 0px;
+
+  --hero-lift-ratio: 0.38;
+  --hero-lift-max: 480px;
+  --hero-lift-smoothing: 0.085;
+  --hero-lift-rotation: 0.35;
+  --hero-lift-scale: 1;
+  --hero-lift-scroll-ratio: 0.55;
+
+
+  /* =======================================================
+     PLATFORM SECTION
+  ======================================================= */
+
+  --platform-card-radius: 18px;
+  --platform-body-size: clamp(16px, 1.06vw, 20px);
+  --platform-label-size: clamp(14px, .94vw, 18px);
+  --platform-cta-size: clamp(16px, 1.06vw, 20px);
+
+  /* Section heading */
+
+  --platform-heading-size: clamp(32px, 3.34vw, 64px);
+
+  --platform-heading-gap: clamp(
+    28px,
+    2.5vw,
+    40px
+  );
+
+  /* Card layout */
+
+  --platform-card-padding: clamp(20px, 2.17vw, 44px);
+
+  --platform-card-gap: clamp(
+    16px,
+    1.7vw,
+    32px
+  );
+
+  --platform-card-min-height: clamp(
+    420px,
+    29.4vw,
+    600px
+  );
+
+  --platform-card-ratio: 3 / 2;
+
+  /* Card typography */
+
+  --platform-card-title: clamp(24px, 2.12vw, 40px);
+
+  --platform-description-width: 60%;
+  --platform-description-max: clamp(280px, 23.5vw, 460px);
+
+  --platform-caption-color: #737373;
+
+  /* Platform CTA */
+
+  --platform-button-height: clamp(48px, 3.4vw, 64px);
+  --platform-button-padding: clamp(16px, 1.2vw, 24px);
+  --platform-button-gap: 12px;
+
+  /* Flying parcel artwork */
+
+  --platform-parcel-width: 61%;
+  --platform-parcel-height: 51%;
+
+  --platform-parcel-right: 7%;
+  --platform-parcel-bottom: 8%;
+
+  --platform-parcel-scale: 1.4;
+  --platform-parcel-x: -4%;
+  --platform-parcel-y: -5%;
+
+  /* Truck artwork */
+
+  --platform-truck-width: 58%;
+  --platform-truck-height: 67%;
+
+  --platform-truck-right: 0%;
+  --platform-truck-bottom: 0%;
+
+  --platform-truck-scale: 1.75;
+  --platform-truck-x: 20%;
+  --platform-truck-y: -3%;
+
+  /* Static image to GIF transition */
+
+  --platform-media-duration: 240ms;
+
+  --platform-media-ease: cubic-bezier(
+    0.22,
+    1,
+    0.36,
+    1
+  );
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* =========================================================
+   3. GLOBAL BASE STYLES
+========================================================= */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+  }
+
+  body {
+    margin: 0;
+
+    background: var(--color-white);
+    color: var(--color-black);
+
+    font-family: var(--font-sans);
+
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  img,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  ::selection {
+    background: var(--color-black);
+    color: var(--color-white);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+
+/* =========================================================
+   4. SHARED REUSABLE COMPONENT STYLES
+========================================================= */
+
+@layer components {
+  /* Global page container */
+
+  .page-container {
+    width: 100%;
+    max-width: var(--page-width);
+
+    padding-inline: var(--page-gutter);
+    margin-inline: auto;
+  }
+
+  /* Vertical section spacing */
+
+  .section-spacing {
+    margin-top: var(--section-spacing);
+  }
+
+  /* Display typography */
+
+  .display-heading {
+    font-size: clamp(
+      44px,
+      8.2vw,
+      var(--text-display)
+    );
+
+    line-height: var(--text-display--line-height);
+
+    font-weight: 500;
+    letter-spacing: var(--tracking-display);
+  }
+
+  /* Section typography */
+
+  .section-heading {
+    font-size: clamp(
+      32px,
+      3.4vw,
+      var(--text-h1)
+    );
+
+    line-height: var(--text-h1--line-height);
+
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+
+  /* Card typography */
+
+  .card-heading {
+    font-size: clamp(
+      22px,
+      2.2vw,
+      var(--text-h3)
+    );
+
+    line-height: var(--text-h3--line-height);
+
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+
+  /* Body typography */
+
+  .body-copy {
+    font-size: var(--text-body);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+
+  /* Reusable cargo card */
+
+  .cargo-card {
+    position: relative;
+    overflow: hidden;
+
+    border: 1px solid var(--color-stroke);
+    border-radius: var(--radius-card);
+
+    background: var(--color-off-white);
+  }
+}
+
+
+/* =========================================================
+   5. RESPONSIVE DESIGN TOKENS
+========================================================= */
+
+
+/* Large desktop — 1536px and above */
+
+@media (min-width: 1536px) {
+  :root {
+    --hero-lift-ratio: 0.40;
+    --hero-lift-max: 560px;
+    --hero-lift-smoothing: 0.075;
+  }
+}
+
+
+/* Ultra-wide desktop — 2048px and above */
+
+@media (min-width: 2048px) {
+  :root {
+    --hero-fluid-display: 160px;
+    --hero-fluid-content-top: 348px;
+    --hero-fluid-height: 1659px;
+  }
+}
+
+
+/* Laptop — 1024px to 1279px */
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :root {
+    /* Hero layout */
+
+    --hero-fluid-display: clamp(
+      64px,
+      7.4vw,
+      96px
+    );
+
+    --hero-fluid-content-top: 18vw;
+    --hero-fluid-artwork: 36%;
+    --hero-fluid-height: 82vw;
+    --hero-content-width: 67%;
+
+    --hero-parcel-size: 1.45em;
+
+    /* Crane animation */
+
+    --hero-lift-ratio: 0.34;
+    --hero-lift-max: 320px;
+    --hero-lift-rotation: 0.25;
+  }
+}
+
+
+/* Tablet — 1023px and below */
+
+@media (max-width: 1023px) {
+  :root {
+    /* Hero layout */
+
+    --hero-fluid-height: auto;
+
+    --hero-fluid-display: clamp(
+      48px,
+      9.2vw,
+      92px
+    );
+
+    --hero-fluid-content-top: 140px;
+    --hero-content-width: 100%;
+
+    --hero-fluid-artwork: min(46vw, 440px);
+    --hero-artwork-right: auto;
+
+    --hero-parcel-size: 1.45em;
+
+    /* Crane animation */
+
+    --hero-lift-ratio: 0.24;
+    --hero-lift-max: 200px;
+    --hero-lift-smoothing: 0.095;
+    --hero-lift-rotation: 0.20;
+    --hero-lift-scroll-ratio: 0.65;
+  }
+}
+
+
+/* Mobile — 767px and below */
+
+@media (max-width: 767px) {
+  :root {
+    /* Navbar */
+
+    --navbar-height: 76px;
+
+    /* Hero layout */
+
+    --hero-layout-gutter: 20px;
+
+    --hero-fluid-display: clamp(
+      32px,
+      9.3vw,
+      68px
+    );
+
+    --hero-fluid-content-top: 116px;
+
+    --hero-fluid-artwork: min(
+      65vw,
+      360px
+    );
+
+    --hero-parcel-size: 1.4em;
+    --hero-parcel-gap: 0.6em;
+    --hero-parcel-offset: -0.32em;
+
+    /* Crane animation */
+
+    --hero-lift-ratio: 0.20;
+    --hero-lift-max: 120px;
+    --hero-lift-smoothing: 0.10;
+    --hero-lift-rotation: 0.15;
+    --hero-lift-scroll-ratio: 0.75;
+
+    /* Platform section */
+
+    --platform-heading-gap: 28px;
+
+    --platform-button-height: 48px;
+    --platform-button-padding: 16px;
+  }
+}
+
+
+/* Compact mobile — 479px and below */
+
+@media (max-width: 479px) {
+  :root {
+    /* Hero layout */
+
+    --hero-fluid-display: clamp(
+      26px,
+      9.1vw,
+      44px
+    );
+
+    --hero-fluid-content-top: 108px;
+
+    --hero-fluid-artwork: min(
+      72vw,
+      320px
+    );
+
+    /* Crane animation */
+
+    --hero-lift-ratio: 0.18;
+    --hero-lift-max: 90px;
+    --hero-lift-smoothing: 0.11;
+    --hero-lift-rotation: 0.10;
+  }
+}
+
+
+/* Extra-small mobile — 359px and below */
+
+@media (max-width: 359px) {
+  :root {
+    /* Hero layout */
+
+    --hero-layout-gutter: 16px;
+
+    --hero-fluid-display: clamp(
+      22px,
+      8.8vw,
+      32px
+    );
+
+    --hero-fluid-content-top: 100px;
+
+    --hero-fluid-artwork: min(
+      72vw,
+      260px
+    );
+
+    /* Platform section */
+
+    --platform-card-padding: 20px;
+    --platform-card-min-height: 420px;
+  }
+}
+
+
+/* =========================================================
+   6. ACCESSIBILITY & REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    /* Disable crane movement */
+
+    --hero-lift-ratio: 0;
+    --hero-lift-max: 0px;
+    --hero-lift-rotation: 0;
+    --hero-lift-scale: 1;
+
+    /* Disable platform crossfade */
+
+    --platform-media-duration: 0ms;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
