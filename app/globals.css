@@ -1,11 +1,19 @@
 @import "tailwindcss";
 
+
+@theme inline {
+  --font-sans: var(--font-quick-cargo), Arial, sans-serif;
+  --font-urbanist: var(--font-quick-cargo), Arial, sans-serif;
+  --font-outfit: var(--font-outfit-loaded), Arial, sans-serif;
+}
 /* =========================================================
    1. DESIGN SYSTEM — FIGMA TOKENS
 ========================================================= */
 
 @theme {
   /* Colors */
+
+  
 
   --color-black: #000000;
   --color-white: #ffffff;
@@ -17,7 +25,7 @@
 
   /* Font family — Urbanist */
 
-  --font-sans: var(--font-quick-cargo), Arial, sans-serif;
+  
 
   /* Typography */
 
@@ -179,7 +187,7 @@
      PLATFORM SECTION
   ======================================================= */
 
-  --platform-card-radius: 18px;
+  --platform-card-radius: 15px;
   --platform-body-size: clamp(16px, 1.06vw, 20px);
   --platform-label-size: clamp(14px, .94vw, 18px);
   --platform-cta-size: clamp(16px, 1.06vw, 20px);

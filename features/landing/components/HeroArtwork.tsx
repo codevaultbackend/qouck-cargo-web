@@ -1,12 +1,12 @@
-
 "use client";
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-/* =========================================
-   TYPES
-========================================== */
+const ARTWORK_WIDTH = 961;
+const ARTWORK_HEIGHT = 2048;
+
+const FRAME_DURATION = 1000 / 60;
 
 interface AnimationMetrics {
   start: number;
@@ -15,45 +15,29 @@ interface AnimationMetrics {
   smoothing: number;
   maxRotation: number;
   maxScale: number;
-  artworkHeight: number;
-  artworkWidth: number;
+  width: number;
+  height: number;
 }
 
-interface AnimationState {
-  currentY: number;
-  targetY: number;
-
-  currentRotation: number;
-  targetRotation: number;
-
-  currentScale: number;
-  targetScale: number;
+interface TransformState {
+  y: number;
+  rotation: number;
+  scale: number;
 }
 
-/* =========================================
-   CONSTANTS
-========================================== */
-
-const FRAME_DURATION = 1000 / 60;
-
-const ARTWORK_WIDTH = 961;
-const ARTWORK_HEIGHT = 2048;
-
-/* =========================================
-   UTILITIES
-========================================== */
-
-const clamp = (
+function clamp(
   value: number,
   min: number,
   max: number
-): number => Math.min(Math.max(value, min), max);
+): number {
+  return Math.min(Math.max(value, min), max);
+}
 
-const readToken = (
+function readToken(
   styles: CSSStyleDeclaration,
   name: string,
   fallback: number
-): number => {
+): number {
   const value = Number.parseFloat(
     styles.getPropertyValue(name)
   );
@@ -61,11 +45,15 @@ const readToken = (
   return Number.isFinite(value)
     ? value
     : fallback;
-};
+}
 
-/* =========================================
-   HERO ARTWORK
-========================================== */
+function createTransform(): TransformState {
+  return {
+    y: 0,
+    rotation: 0,
+    scale: 1,
+  };
+}
 
 export default function HeroArtwork() {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -77,15 +65,13 @@ export default function HeroArtwork() {
 
     if (!wrapper || !artwork) return;
 
-    const hero =
-      wrapper.closest<HTMLElement>("#hero");
+    const hero = wrapper.closest<HTMLElement>("#hero");
 
     if (!hero) return;
 
-    const content =
-      hero.querySelector<HTMLElement>(
-        "[data-hero-content]"
-      );
+    const content = hero.querySelector<HTMLElement>(
+      "[data-hero-content]"
+    );
 
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -98,10 +84,15 @@ export default function HeroArtwork() {
     let frameId: number | null = null;
     let lastFrameTime = 0;
 
-    let visible = true;
     let disposed = false;
+    let visible = true;
+    let needsMeasure = true;
 
-    let lastAppliedHeight = -1;
+    let lastHeight = -1;
+    let lastTransform = "";
+
+    let current = createTransform();
+    let target = createTransform();
 
     let metrics: AnimationMetrics = {
       start: 0,
@@ -110,208 +101,45 @@ export default function HeroArtwork() {
       smoothing: 0.085,
       maxRotation: 0,
       maxScale: 1,
-      artworkHeight: 0,
-      artworkWidth: 0,
+      width: 0,
+      height: 0,
     };
 
-    const state: AnimationState = {
-      currentY: 0,
-      targetY: 0,
+    /**
+     * Read stable layout dimensions.
+     *
+     * Never derive animation progress from
+     * the animated wrapper height.
+     */
+    function measure() {
+      const heroRect = hero!.getBoundingClientRect();
+      const wrapperRect = wrapper!.getBoundingClientRect();
 
-      currentRotation: 0,
-      targetRotation: 0,
+      const styles = window.getComputedStyle(wrapper!);
 
-      currentScale: 1,
-      targetScale: 1,
-    };
+      const width = artwork!.offsetWidth;
 
-    /* =========================================
-       CALCULATE VISIBLE ARTWORK HEIGHT
+      const height =
+        artwork!.offsetHeight ||
+        width * (ARTWORK_HEIGHT / ARTWORK_WIDTH);
 
-       CSS transforms do not affect layout.
+      const viewportHeight = window.innerHeight;
+      const scrollY = window.scrollY;
 
-       Calculate the transformed bottom edge
-       mathematically instead of measuring the
-       DOM during every animation frame.
+      const isDesktop = desktopQuery.matches;
 
-       Transform origin: top center.
-    ========================================== */
-
-    const getVisibleArtworkHeight = (): number => {
-      const radians =
-        (state.currentRotation * Math.PI) / 180;
-
-      const scaledHeight =
-        metrics.artworkHeight *
-        state.currentScale;
-
-      const scaledHalfWidth =
-        (metrics.artworkWidth *
-          state.currentScale) /
-        2;
-
-      const rotatedBottom =
-        scaledHeight * Math.max(0, Math.cos(radians)) +
-        scaledHalfWidth * Math.abs(Math.sin(radians));
-
-      return Math.max(
-        0,
-        Math.ceil(
-          rotatedBottom + state.currentY
-        )
-      );
-    };
-
-    /* =========================================
-       APPLY TRANSFORM AND LAYOUT COMPENSATION
-
-       Artwork:
-       Receives GPU-friendly transforms.
-
-       Wrapper:
-       Reserves only the necessary visible height.
-
-       Hero content:
-       Never receives any animation changes.
-    ========================================== */
-
-    const applyTransform = () => {
-      artwork.style.setProperty(
-        "--crane-lift",
-        `${state.currentY.toFixed(3)}px`
-      );
-
-      artwork.style.setProperty(
-        "--crane-rotation",
-        `${state.currentRotation.toFixed(3)}deg`
-      );
-
-      artwork.style.setProperty(
-        "--crane-scale",
-        state.currentScale.toFixed(4)
-      );
-
-      if (metrics.artworkHeight <= 0) {
-        return;
-      }
-
-      const visibleHeight =
-        getVisibleArtworkHeight();
-
-      /*
-       * Avoid unnecessary layout writes
-       * when the rounded height is unchanged.
-       */
-
-      if (visibleHeight !== lastAppliedHeight) {
-        wrapper.style.setProperty(
-          "--hero-visible-artwork-height",
-          `${visibleHeight}px`
-        );
-
-        lastAppliedHeight = visibleHeight;
-      }
-    };
-
-    /* =========================================
-       CANCEL ANIMATION FRAME
-    ========================================== */
-
-    const cancelFrame = () => {
-      if (frameId !== null) {
-        window.cancelAnimationFrame(frameId);
-        frameId = null;
-      }
-
-      lastFrameTime = 0;
-    };
-
-    /* =========================================
-       RESET ANIMATION
-    ========================================== */
-
-    const reset = () => {
-      cancelFrame();
-
-      state.currentY = 0;
-      state.targetY = 0;
-
-      state.currentRotation = 0;
-      state.targetRotation = 0;
-
-      state.currentScale = 1;
-      state.targetScale = 1;
-
-      lastAppliedHeight = -1;
-
-      applyTransform();
-    };
-
-    /* =========================================
-       STABLE RESPONSIVE MEASUREMENT
-
-       IMPORTANT:
-
-       Never use the animated wrapper height
-       to calculate animation distance.
-
-       Never use the shrinking hero height
-       to calculate animation progress.
-
-       Always measure the original artwork.
-    ========================================== */
-
-    const measure = () => {
-      if (disposed) return;
-
-      const heroRect =
-        hero.getBoundingClientRect();
-
-      const wrapperRect =
-        wrapper.getBoundingClientRect();
-
-      const styles =
-        window.getComputedStyle(wrapper);
-
-      const heroTop =
-        heroRect.top + window.scrollY;
-
-      const artworkTop =
-        wrapperRect.top + window.scrollY;
-
-      const artworkWidth =
-        artwork.offsetWidth;
-
-      const artworkHeight =
-        artwork.offsetHeight ||
-        artworkWidth *
-          (ARTWORK_HEIGHT / ARTWORK_WIDTH);
-
-      const viewportHeight =
-        window.innerHeight;
-
-      const isDesktop =
-        desktopQuery.matches;
-
-      /* Existing design tokens */
+      const heroTop = heroRect.top + scrollY;
+      const artworkTop = wrapperRect.top + scrollY;
 
       const liftRatio = clamp(
-        readToken(
-          styles,
-          "--hero-lift-ratio",
-          0.24
-        ),
+        readToken(styles, "--hero-lift-ratio", 0.24),
         0,
         1
       );
 
       const maxLift = Math.max(
-        readToken(
-          styles,
-          "--hero-lift-max",
-          320
-        ),
-        0
+        0,
+        readToken(styles, "--hero-lift-max", 320)
       );
 
       const smoothing = clamp(
@@ -324,22 +152,19 @@ export default function HeroArtwork() {
         1
       );
 
-      const maxRotation = Math.max(
+      const maxRotation = clamp(
         readToken(
           styles,
           "--hero-lift-rotation",
           0.35
         ),
-        0
+        0,
+        5
       );
 
       const maxScale = Math.max(
-        readToken(
-          styles,
-          "--hero-lift-scale",
-          1
-        ),
-        1
+        1,
+        readToken(styles, "--hero-lift-scale", 1)
       );
 
       const scrollRatio = clamp(
@@ -352,13 +177,6 @@ export default function HeroArtwork() {
         1
       );
 
-      /*
-       * Preserve desktop crane movement.
-       *
-       * Limit mobile movement to the available
-       * space between content and artwork.
-       */
-
       const mobileGap = content
         ? Math.max(
             0,
@@ -369,66 +187,61 @@ export default function HeroArtwork() {
 
       const mobileLiftLimit = Math.min(
         40,
-        Math.max(0, mobileGap - 8)
+        Math.max(0, mobileGap - 12)
       );
 
       const distance = isDesktop
-        ? Math.min(
-            artworkHeight * liftRatio,
-            maxLift
-          )
+        ? Math.min(height * liftRatio, maxLift)
         : Math.min(
-            artworkHeight * liftRatio,
+            height * liftRatio,
             maxLift,
             mobileLiftLimit
           );
 
-      /*
-       * Preserve existing animation start.
-       */
-
-      const start = isDesktop
-        ? heroTop
-        : Math.max(
-            heroTop,
-            artworkTop - viewportHeight * 0.85
-          );
-
-      /*
-       * Stable animation range.
-       *
-       * Independent of compensated hero height.
-       * Prevents shrinking-height feedback loops.
-       */
-
-      const range = Math.max(
-        Math.min(
-          artworkHeight * scrollRatio,
-          viewportHeight *
-            (isDesktop ? 0.85 : 0.75)
-        ),
-        1
-      );
-
       metrics = {
-        start,
-        range,
+        start: isDesktop
+          ? heroTop
+          : Math.max(
+              heroTop,
+              artworkTop - viewportHeight * 0.85
+            ),
+
+        range: Math.max(
+          1,
+          Math.min(
+            height * scrollRatio,
+            viewportHeight *
+              (isDesktop ? 0.85 : 0.75)
+          )
+        ),
+
         distance,
+
         smoothing,
-        maxRotation,
-        maxScale,
-        artworkHeight,
-        artworkWidth,
+
+        // Avoid artwork rotating into mobile content.
+        maxRotation: isDesktop ? maxRotation : 0,
+
+        // Prevent mobile artwork from growing into text.
+        maxScale: isDesktop ? maxScale : 1,
+
+        width,
+        height,
       };
-    };
 
-    /* =========================================
-       CALCULATE SCROLL TARGET
+      needsMeasure = false;
+    }
 
-       Original ease-out cubic animation.
-    ========================================== */
+    /**
+     * Calculate the scroll-driven target.
+     * Original cubic ease-out is preserved.
+     */
+    function calculateTarget() {
+      if (reducedMotion.matches) {
+        target = createTransform();
+        return;
+      }
 
-    const calculateTarget = () => {
       const progress = clamp(
         (window.scrollY - metrics.start) /
           metrics.range,
@@ -439,60 +252,131 @@ export default function HeroArtwork() {
       const easedProgress =
         1 - Math.pow(1 - progress, 3);
 
-      state.targetY =
+      target.y =
         -metrics.distance * easedProgress;
 
-      state.targetRotation =
+      target.rotation =
         Math.sin(progress * Math.PI) *
         metrics.maxRotation;
 
-      state.targetScale =
+      target.scale =
         1 +
         (metrics.maxScale - 1) *
           easedProgress;
-    };
+    }
 
-    /* =========================================
-       SNAP TO TARGET
-    ========================================== */
+    /**
+     * Compute the transformed bottom edge.
+     * No DOM measurement is needed per frame.
+     */
+    function getVisibleHeight(): number {
+      const radians =
+        (current.rotation * Math.PI) / 180;
 
-    const snapToTarget = () => {
-      state.currentY =
-        state.targetY;
+      const scaledHeight =
+        metrics.height * current.scale;
 
-      state.currentRotation =
-        state.targetRotation;
+      const scaledHalfWidth =
+        (metrics.width * current.scale) / 2;
 
-      state.currentScale =
-        state.targetScale;
+      const bottom =
+        scaledHeight *
+          Math.max(0, Math.cos(radians)) +
+        scaledHalfWidth *
+          Math.abs(Math.sin(radians)) +
+        current.y;
 
+      return Math.max(0, Math.ceil(bottom));
+    }
+
+    /**
+     * Write only changed values to the DOM.
+     */
+    function applyTransform() {
+      const transform = [
+        `translate3d(0, ${current.y.toFixed(3)}px, 0)`,
+        `rotate(${current.rotation.toFixed(3)}deg)`,
+        `scale(${current.scale.toFixed(4)})`,
+      ].join(" ");
+
+      if (transform !== lastTransform) {
+        artwork!.style.transform = transform;
+        lastTransform = transform;
+      }
+
+      if (metrics.height <= 0) return;
+
+      const height = getVisibleHeight();
+
+      if (height !== lastHeight) {
+        wrapper!.style.setProperty(
+          "--hero-visible-artwork-height",
+          `${height}px`
+        );
+
+        lastHeight = height;
+      }
+    }
+
+    function cancelFrame() {
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+        frameId = null;
+      }
+
+      lastFrameTime = 0;
+    }
+
+    function snapToTarget() {
+      current = { ...target };
       applyTransform();
-    };
+    }
 
-    /* =========================================
-       ANIMATION FRAME
+    function isSettled(): boolean {
+      return (
+        Math.abs(target.y - current.y) < 0.05 &&
+        Math.abs(
+          target.rotation - current.rotation
+        ) < 0.001 &&
+        Math.abs(
+          target.scale - current.scale
+        ) < 0.0001
+      );
+    }
 
-       Frame-rate-independent smoothing.
-    ========================================== */
-
-    const animate = (timestamp: number) => {
+    /**
+     * Single frame scheduler.
+     *
+     * Layout reads happen before DOM writes.
+     */
+    function animate(timestamp: number) {
       frameId = null;
 
       if (
         disposed ||
-        !visible ||
-        reducedMotion.matches ||
         document.visibilityState === "hidden"
       ) {
         lastFrameTime = 0;
         return;
       }
 
+      if (needsMeasure) {
+        measure();
+      }
+
+      calculateTarget();
+
+      if (
+        reducedMotion.matches ||
+        !visible
+      ) {
+        snapToTarget();
+        lastFrameTime = 0;
+        return;
+      }
+
       const deltaTime = lastFrameTime
-        ? Math.min(
-            timestamp - lastFrameTime,
-            50
-          )
+        ? Math.min(timestamp - lastFrameTime, 50)
         : FRAME_DURATION;
 
       lastFrameTime = timestamp;
@@ -504,155 +388,76 @@ export default function HeroArtwork() {
           deltaTime / FRAME_DURATION
         );
 
-      state.currentY +=
-        (state.targetY - state.currentY) *
+      current.y +=
+        (target.y - current.y) *
         interpolation;
 
-      state.currentRotation +=
-        (
-          state.targetRotation -
-          state.currentRotation
-        ) * interpolation;
+      current.rotation +=
+        (target.rotation - current.rotation) *
+        interpolation;
 
-      state.currentScale +=
-        (
-          state.targetScale -
-          state.currentScale
-        ) * interpolation;
+      current.scale +=
+        (target.scale - current.scale) *
+        interpolation;
 
-      const settled =
-        Math.abs(
-          state.targetY - state.currentY
-        ) < 0.05 &&
-        Math.abs(
-          state.targetRotation -
-            state.currentRotation
-        ) < 0.001 &&
-        Math.abs(
-          state.targetScale -
-            state.currentScale
-        ) < 0.0001;
-
-      if (settled) {
-        /*
-         * Ensure the final animation frame
-         * reserves the final artwork height.
-         *
-         * No stale whitespace after settling.
-         */
-
+      if (isSettled()) {
         snapToTarget();
-
         lastFrameTime = 0;
-
         return;
       }
 
       applyTransform();
 
-      frameId =
-        window.requestAnimationFrame(animate);
-    };
+      frameId = window.requestAnimationFrame(animate);
+    }
 
-    /* =========================================
-       REQUEST ANIMATION
-    ========================================== */
-
-    const requestAnimation = () => {
+    function scheduleFrame() {
       if (
         disposed ||
-        !visible ||
-        reducedMotion.matches ||
-        document.visibilityState === "hidden" ||
-        frameId !== null
+        frameId !== null ||
+        document.visibilityState === "hidden"
       ) {
         return;
       }
 
-      frameId =
-        window.requestAnimationFrame(animate);
-    };
+      frameId = window.requestAnimationFrame(animate);
+    }
 
-    /* =========================================
-       SCROLL EVENT
-    ========================================== */
-
-    const handleScroll = () => {
+    function handleScroll() {
       if (
-        disposed ||
+        !visible ||
         reducedMotion.matches
       ) {
         return;
       }
 
-      calculateTarget();
+      scheduleFrame();
+    }
 
-      if (!visible) {
-        return;
-      }
+    function handleResize() {
+      needsMeasure = true;
+      scheduleFrame();
+    }
 
-      requestAnimation();
-    };
+    function handleMotionChange() {
+      cancelFrame();
 
-    /* =========================================
-       RESPONSIVE RESIZE
-    ========================================== */
-
-    const handleResize = () => {
-      if (disposed) return;
-
-      measure();
-
-      lastAppliedHeight = -1;
+      needsMeasure = true;
 
       if (reducedMotion.matches) {
-        reset();
+        measure();
+
+        current = createTransform();
+        target = createTransform();
+
+        applyTransform();
         return;
       }
 
-      calculateTarget();
+      scheduleFrame();
+    }
 
-      if (!visible) {
-        cancelFrame();
-        snapToTarget();
-        return;
-      }
-
-      applyTransform();
-      requestAnimation();
-    };
-
-    /* =========================================
-       REDUCED MOTION
-    ========================================== */
-
-    const handleMotionChange = () => {
-      if (disposed) return;
-
-      measure();
-
-      if (reducedMotion.matches) {
-        reset();
-        return;
-      }
-
-      calculateTarget();
-
-      if (!visible) {
-        snapToTarget();
-        return;
-      }
-
-      requestAnimation();
-    };
-
-    /* =========================================
-       PAGE VISIBILITY
-    ========================================== */
-
-    const handleVisibilityChange = () => {
-      if (disposed) return;
-
+    function handleVisibilityChange() {
       if (
         document.visibilityState === "hidden"
       ) {
@@ -660,13 +465,14 @@ export default function HeroArtwork() {
         return;
       }
 
-      handleResize();
-    };
+      needsMeasure = true;
+      scheduleFrame();
+    }
 
-    /* =========================================
-       VIEWPORT OPTIMIZATION
-    ========================================== */
-
+    /**
+     * Stop unnecessary animation outside
+     * the hero viewport.
+     */
     const intersectionObserver =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
@@ -677,24 +483,13 @@ export default function HeroArtwork() {
 
               if (!visible) {
                 cancelFrame();
-
-                if (!reducedMotion.matches) {
-                  calculateTarget();
-                  snapToTarget();
-                }
-
+                calculateTarget();
+                snapToTarget();
                 return;
               }
 
-              measure();
-
-              if (reducedMotion.matches) {
-                reset();
-                return;
-              }
-
-              calculateTarget();
-              requestAnimation();
+              needsMeasure = true;
+              scheduleFrame();
             },
             {
               rootMargin: "200px 0px",
@@ -703,49 +498,28 @@ export default function HeroArtwork() {
           )
         : null;
 
-    /* =========================================
-       RESIZE OBSERVER
-
-       CRITICAL FIX:
-
-       Do not observe hero or artwork wrapper.
-
-       Their heights intentionally change
-       during layout compensation.
-
-       Observe only stable content and the
-       original untransformed artwork.
-    ========================================== */
-
+    /**
+     * Observe stable elements only.
+     *
+     * Observing the animated wrapper would
+     * create unnecessary resize feedback.
+     */
     const resizeObserver =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(handleResize)
         : null;
 
-    /* =========================================
-       INITIALIZATION
-    ========================================== */
-
+    // Initialize without an entrance jump.
     measure();
-
-    if (reducedMotion.matches) {
-      reset();
-    } else {
-      calculateTarget();
-      snapToTarget();
-    }
+    calculateTarget();
+    snapToTarget();
 
     intersectionObserver?.observe(hero);
-
     resizeObserver?.observe(artwork);
 
     if (content) {
       resizeObserver?.observe(content);
     }
-
-    /* =========================================
-       EVENT LISTENERS
-    ========================================== */
 
     window.addEventListener(
       "scroll",
@@ -779,14 +553,14 @@ export default function HeroArtwork() {
       handleMotionChange
     );
 
-    /* =========================================
-       CLEANUP
-    ========================================== */
-
+    // Cleanup for unmount and React Strict Mode.
     return () => {
       disposed = true;
 
       cancelFrame();
+
+      intersectionObserver?.disconnect();
+      resizeObserver?.disconnect();
 
       window.removeEventListener(
         "scroll",
@@ -818,20 +592,7 @@ export default function HeroArtwork() {
         handleMotionChange
       );
 
-      intersectionObserver?.disconnect();
-      resizeObserver?.disconnect();
-
-      artwork.style.removeProperty(
-        "--crane-lift"
-      );
-
-      artwork.style.removeProperty(
-        "--crane-rotation"
-      );
-
-      artwork.style.removeProperty(
-        "--crane-scale"
-      );
+      artwork.style.removeProperty("transform");
 
       wrapper.style.removeProperty(
         "--hero-visible-artwork-height"
@@ -839,25 +600,17 @@ export default function HeroArtwork() {
     };
   }, []);
 
-  /* =========================================
-     RENDER
-  ========================================== */
-
   return (
     <div
       ref={wrapperRef}
       data-hero-artwork-wrapper
       className="
         pointer-events-none
-        relative
-        isolate
-        z-10
+        relative isolate z-10
 
         mx-auto
         w-[var(--hero-fluid-artwork)]
-        min-w-0
-        max-w-full
-        min-h-0
+        min-w-0 max-w-full min-h-0
         self-start
 
         aspect-[961/2048]
@@ -869,33 +622,17 @@ export default function HeroArtwork() {
         lg:col-start-1
         lg:row-start-1
         lg:mx-0
-        lg:mr-[var(--hero-artwork-right)]
+        lg:mr-[var(--hero-artwork-right,0%)]
         lg:justify-self-end
       "
     >
-      {/* =====================================
-          INDEPENDENT ANIMATION LAYER
-
-          Absolute positioning prevents the
-          original image height from forcing
-          the wrapper to remain oversized.
-      ====================================== */}
-
       <div
         ref={artworkRef}
         data-hero-artwork
         className="
-          absolute
-          top-0
-          left-0
+          absolute left-0 top-0
           w-full
           origin-top
-
-          [--crane-lift:0px]
-          [--crane-rotation:0deg]
-          [--crane-scale:1]
-
-          [transform:translate3d(0,var(--crane-lift),0)_rotate(var(--crane-rotation))_scale(var(--crane-scale))]
 
           will-change-transform
           backface-hidden
@@ -910,24 +647,18 @@ export default function HeroArtwork() {
           width={ARTWORK_WIDTH}
           height={ARTWORK_HEIGHT}
           sizes="
-            (max-width: 359px) 72vw,
-            (max-width: 479px) 72vw,
-            (max-width: 767px) 65vw,
-            (max-width: 1023px) 46vw,
-            (max-width: 1279px) 36vw,
-            (max-width: 2048px) 37vw,
-            758px
+            (max-width: 639px) 300px,
+            (max-width: 1023px) 380px,
+            (max-width: 2048px) 34vw,
+            682px
           "
           priority
           draggable={false}
           className="
-            block
-            h-auto
-            w-full
+            block h-auto w-full
             aspect-[961/2048]
             select-none
-            object-contain
-            object-top
+            object-contain object-top
           "
         />
       </div>
