@@ -3,10 +3,6 @@ import Image from "next/image";
 import Container from "@/components/ui/Container";
 import { cn } from "@/lib/utils";
 
-/* =========================================================
-   IMAGE ASSETS
-========================================================= */
-
 const assets = {
   crane: "/images/landing/crane-hook.png",
   truck: "/images/landing/open-truck.png",
@@ -16,10 +12,7 @@ const assets = {
 } as const;
 
 /* =========================================================
-   SHARED DESIGN STYLES
-
-   All section-specific styles remain local.
-   Existing global design tokens are preserved.
+   SHARED STYLES
 ========================================================= */
 
 const styles = {
@@ -54,7 +47,8 @@ const styles = {
 
   smallCard: cn(
     "min-w-0",
-    "sm:h-full",
+    "min-h-[240px]",
+    "md:min-h-[280px]",
     "xl:min-h-[var(--why-row-height)]"
   ),
 
@@ -63,35 +57,43 @@ const styles = {
     "sm:col-span-2",
     "xl:min-h-[var(--why-row-height)]"
   ),
+
+  artwork: cn(
+    "pointer-events-none",
+    "select-none",
+    "min-w-0",
+    "min-h-0",
+    "shrink-0"
+  ),
 };
 
 /* =========================================================
    RESPONSIVE IMAGE SIZES
 ========================================================= */
 
-const smallImageSizes = [
-  "(max-width: 639px) 90vw",
-  "(max-width: 1279px) 45vw",
-  "(max-width: 2048px) 24vw",
-  "480px",
-].join(", ");
+const imageSizes = {
+  small: [
+    "(max-width: 639px) 100vw",
+    "(max-width: 1279px) 50vw",
+    "25vw",
+  ].join(", "),
 
-const wideImageSizes = [
-  "(max-width: 639px) 85vw",
-  "(max-width: 767px) 85vw",
-  "(max-width: 1279px) 45vw",
-  "(max-width: 2048px) 40vw",
-  "960px",
-].join(", ");
+  wide: [
+    "(max-width: 639px) 100vw",
+    "(max-width: 767px) 100vw",
+    "(max-width: 1279px) 50vw",
+    "27vw",
+  ].join(", "),
+
+  crane: [
+    "(max-width: 639px) 45vw",
+    "(max-width: 1279px) 25vw",
+    "15vw",
+  ].join(", "),
+};
 
 /* =========================================================
    CARD 01 — ONE PLATFORM
-
-   Mobile and tablet:
-   Dedicated artwork space above heading.
-
-   Desktop:
-   Original black Figma card.
 ========================================================= */
 
 function PlatformCard() {
@@ -101,72 +103,44 @@ function PlatformCard() {
       className={cn(
         styles.card,
         styles.smallCard,
-
-        "flex flex-col justify-end",
-
-        "border-black",
-        "bg-black text-white",
-
-        "min-h-[220px]",
-        "sm:min-h-[260px]",
-        "md:min-h-[280px]",
-
-        "xl:min-h-[var(--why-row-height)]"
+        "flex flex-col",
+        "border-black bg-black text-white"
       )}
     >
-      {/* Crane artwork */}
+      {/* Dedicated artwork space */}
 
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none",
-          "select-none",
-
-          "relative ml-auto",
-
-          "h-[clamp(100px,30vw,150px)]",
-          "w-[42%]",
-
-          "sm:h-[130px]",
+          styles.artwork,
+          "relative ml-auto shrink-0",
+          "h-[120px] w-[45%]",
+          "sm:h-[140px]",
           "md:h-[150px]",
-
-          "xl:absolute",
-          "xl:right-0 xl:top-0",
-
-          "xl:h-[58%]",
-          "xl:w-[42%]"
+          "xl:h-[clamp(110px,10vw,210px)]",
+          "xl:w-[48%]"
         )}
       >
         <Image
           src={assets.crane}
           alt=""
           fill
-          loading="lazy"
-          sizes="
-            (max-width: 639px) 38vw,
-            (max-width: 1279px) 20vw,
-            12vw
-          "
+          loading="eager"
+          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+          sizes={imageSizes.crane}
           draggable={false}
-          className="
-            object-contain
-            object-right-top
-          "
+          className="object-contain object-right-top"
         />
       </div>
 
-      {/* Card heading */}
+      {/* Content remains in normal layout flow */}
 
       <div
         className={cn(
           styles.padding,
-
-          "relative z-10",
+          "relative z-10 mt-auto",
           "w-full min-w-0",
-
-          "mt-auto",
-
-          "xl:pt-[clamp(100px,9vw,180px)]"
+          "pt-2"
         )}
       >
         <h3
@@ -203,43 +177,29 @@ function TruckCard() {
       className={cn(
         styles.card,
         styles.smallCard,
-
         "flex items-center justify-center",
         "bg-white",
-
         "aspect-[1.25/1]",
-
-        "sm:aspect-auto",
-        "sm:min-h-[260px]",
-
-        "md:min-h-[280px]",
-
-        "xl:min-h-[var(--why-row-height)]"
+        "sm:aspect-auto"
       )}
     >
       <div
-        className="
-          pointer-events-none
-          absolute inset-0
-          select-none
-        "
+        className={cn(
+          styles.artwork,
+          "absolute inset-3",
+          "sm:inset-4",
+          "xl:inset-5"
+        )}
       >
         <Image
           src={assets.truck}
           alt="Open cargo transportation truck"
           fill
-          loading="lazy"
-          sizes={smallImageSizes}
+          loading="eager"
+          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+          sizes={imageSizes.small}
           draggable={false}
-          className={cn(
-            "object-contain",
-            "object-center",
-
-            "p-[3%]",
-            "sm:p-[4%]",
-
-            "xl:p-[5%]"
-          )}
+          className="object-contain object-center"
         />
       </div>
     </div>
@@ -248,15 +208,6 @@ function TruckCard() {
 
 /* =========================================================
    CARD 03 — YOUR SHIPMENT
-
-   Mobile:
-   Vertical layout.
-
-   Tablet:
-   Independent text and artwork columns.
-
-   Desktop:
-   Original Figma artwork placement.
 ========================================================= */
 
 function ShipmentCard() {
@@ -266,36 +217,25 @@ function ShipmentCard() {
       className={cn(
         styles.card,
         styles.wideCard,
-
         "bg-white",
-
         "flex flex-col",
-
         "md:grid",
         "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]",
         "md:items-stretch",
-
         "md:min-h-[280px]",
-
-        "xl:block"
+        "xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
       )}
     >
-      {/* Card content */}
+      {/* Content */}
 
       <div
         className={cn(
           styles.padding,
-
           "relative z-10",
           "w-full min-w-0",
-
           "pb-2",
-
           "md:pb-[var(--why-card-padding)]",
-          "md:pr-2",
-
-          "xl:w-[49%]",
-          "xl:pr-0"
+          "md:pr-0"
         )}
       >
         <h3
@@ -317,9 +257,7 @@ function ShipmentCard() {
         <p
           className={cn(
             styles.description,
-
-            "max-w-[42ch]",
-            "xl:max-w-none"
+            "max-w-[42ch]"
           )}
         >
           Book a truck, rent a vehicle, or share
@@ -327,54 +265,45 @@ function ShipmentCard() {
         </p>
       </div>
 
-      {/* Shipment direction artwork */}
+      {/* Stable artwork container */}
 
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none",
-          "select-none",
-
-          "relative ml-auto mt-auto",
-
-          "h-[clamp(160px,48vw,250px)]",
-          "w-[90%]",
-          "max-w-[420px]",
-
-          "sm:h-[260px]",
-          "sm:w-[80%]",
-
-          "md:mt-0",
-          "md:h-full",
+          styles.artwork,
+          "relative ml-auto",
+          "w-full",
+          "md:self-stretch",
+          "h-[clamp(180px,48vw,260px)]",
+          "sm:h-[280px]",
+          "md:h-auto",
           "md:min-h-[280px]",
-          "md:w-full",
-          "md:max-w-none",
-
-          "xl:absolute",
-          "xl:right-0 xl:top-0",
-
-          "xl:h-[88%]",
-          "xl:min-h-0",
-          "xl:w-[58%]"
+          "xl:min-h-[var(--why-row-height)]"
         )}
       >
-        <Image
-          src={assets.directions}
-          alt=""
-          fill
-          loading="lazy"
-          sizes={wideImageSizes}
-          draggable={false}
+        <div
           className={cn(
-            "object-contain",
-
-            "object-right-bottom",
-
-            "md:object-right-center",
-
-            "xl:object-right-top"
+            "absolute inset-0",
+            "md:bottom-3 md:top-3",
+            "xl:bottom-4 xl:top-4"
           )}
-        />
+        >
+          <Image
+            src={assets.directions}
+            alt=""
+            fill
+            loading="eager"
+            style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            sizes={imageSizes.wide}
+            draggable={false}
+            className={cn(
+              "object-contain",
+              "object-right-bottom",
+              "md:object-right-center",
+              "xl:object-right-top"
+            )}
+          />
+        </div>
       </div>
     </article>
   );
@@ -391,63 +320,41 @@ function ConnectingCard() {
       className={cn(
         styles.card,
         styles.wideCard,
-
         "bg-white",
-
         "flex flex-col",
-
         "md:grid",
         "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]",
         "md:items-stretch",
-
         "md:min-h-[280px]",
-
-        "xl:block"
+        "xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
       )}
     >
-      {/* Card content */}
+      {/* Content */}
 
       <div
         className={cn(
           styles.padding,
-
           "relative z-10",
           "w-full min-w-0",
-
           "pb-2",
-
           "md:pb-[var(--why-card-padding)]",
-          "md:pr-2",
-
-          "xl:pr-[var(--why-card-padding)]"
+          "md:pr-0"
         )}
       >
         <h3
           id="why-connecting-title"
           className={cn(
             styles.heading,
-
-            "text-black",
-
-            "xl:max-w-[66%]"
+            "text-black"
           )}
         >
-          <span className="block">
-            Connecting both sides
-          </span>
-
-          <span className="block">
-            of transportation
-          </span>
+          Connecting both sides of transportation
         </h3>
 
         <p
           className={cn(
             styles.description,
-
-            "max-w-[42ch]",
-
-            "xl:max-w-[43%]"
+            "max-w-[42ch]"
           )}
         >
           Bring people who need to move cargo
@@ -456,45 +363,39 @@ function ConnectingCard() {
         </p>
       </div>
 
-      {/* Transportation network artwork */}
+      {/* Independent artwork column */}
 
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none",
-          "select-none",
-
-          "relative ml-auto mt-auto",
-
-          "h-[clamp(150px,45vw,240px)]",
-          "w-full",
-
-          "sm:h-[260px]",
-
-          "md:mt-0",
-          "md:h-full",
+          styles.artwork,
+          "relative w-full",
+          "md:self-stretch",
+          "h-[clamp(180px,45vw,260px)]",
+          "sm:h-[280px]",
+          "md:h-auto",
           "md:min-h-[280px]",
-
-          "xl:absolute",
-          "xl:bottom-0 xl:right-0",
-
-          "xl:h-[94%]",
-          "xl:min-h-0",
-          "xl:w-[83%]"
+          "xl:min-h-[var(--why-row-height)]"
         )}
       >
-        <Image
-          src={assets.connecting}
-          alt=""
-          fill
-          loading="lazy"
-          sizes={wideImageSizes}
-          draggable={false}
-          className="
-            object-contain
-            object-right-bottom
-          "
-        />
+        <div
+          className={cn(
+            "absolute inset-0",
+            "md:top-4",
+            "xl:top-6"
+          )}
+        >
+          <Image
+            src={assets.connecting}
+            alt=""
+            fill
+            loading="eager"
+            style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            sizes={imageSizes.wide}
+            draggable={false}
+            className="object-contain object-right-bottom"
+          />
+        </div>
       </div>
     </article>
   );
@@ -502,9 +403,6 @@ function ConnectingCard() {
 
 /* =========================================================
    CARD 05 — EVERY FLEET
-
-   Content-driven height on mobile.
-   Equal row height on desktop.
 ========================================================= */
 
 function FleetCard() {
@@ -515,14 +413,8 @@ function FleetCard() {
         styles.card,
         styles.smallCard,
         styles.padding,
-
         "flex flex-col items-start",
-
-        "bg-white",
-
-        "sm:min-h-[240px]",
-
-        "xl:min-h-[var(--why-row-height)]"
+        "bg-white"
       )}
     >
       <h3
@@ -538,7 +430,6 @@ function FleetCard() {
       <p
         className={cn(
           styles.description,
-
           "max-w-[46ch]",
           "xl:max-w-none"
         )}
@@ -562,42 +453,34 @@ function BrandingCard() {
       className={cn(
         styles.card,
         styles.smallCard,
-
-        "border-black",
-        "bg-black",
-
+        "border-black bg-black",
         "aspect-[1.25/1]",
-
-        "sm:aspect-auto",
-        "sm:min-h-[240px]",
-
-        "xl:min-h-[var(--why-row-height)]"
+        "sm:aspect-auto"
       )}
     >
-      <Image
-        src={assets.branding}
-        alt="Quick Cargo branded packaging and tape"
-        fill
-        loading="lazy"
-        sizes={smallImageSizes}
-        draggable={false}
+      <div
         className={cn(
-          "pointer-events-none",
-          "select-none",
-
-          "object-cover",
-          "object-center"
+          styles.artwork,
+          "absolute inset-0"
         )}
-      />
+      >
+        <Image
+          src={assets.branding}
+          alt="Quick Cargo branded packaging and tape"
+          fill
+          loading="eager"
+          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+          sizes={imageSizes.small}
+          draggable={false}
+          className="object-contain object-center"
+        />
+      </div>
     </div>
   );
 }
 
 /* =========================================================
    WHY CHOOSE US SECTION
-
-   Server component.
-   No client-side JavaScript required.
 ========================================================= */
 
 export default function WhyChooseSection() {
@@ -607,90 +490,57 @@ export default function WhyChooseSection() {
       aria-labelledby="why-choose-heading"
       className={cn(
         "section-spacing",
-
-        "relative",
-        "w-full min-w-0",
-
+        "relative w-full min-w-0",
         "bg-white font-sans",
-
         "scroll-mt-[calc(var(--navbar-height,80px)_+_24px)]",
-
-        /* Preserve original desktop spacing */
-
         "xl:mt-0!",
 
-        /* =====================================
-           MOBILE DESIGN TOKENS
-        ====================================== */
+        /* Mobile tokens */
 
         "[--why-card-padding:16px]",
-
         "[--why-card-title:clamp(22px,5.8vw,26px)]",
-
         "[--why-body-size:14px]",
-
         "[--why-description-gap:10px]",
-
         "[--why-grid-gap:16px]",
-
-        "[--why-row-height:260px]",
-
-        /* Standard mobile */
+        "[--why-row-height:280px]",
 
         "min-[360px]:[--why-card-padding:20px]",
 
-        /* =====================================
-           LARGE MOBILE
-        ====================================== */
+        /* Large mobile */
 
         "sm:[--why-card-padding:24px]",
-
         "sm:[--why-card-title:26px]",
-
         "sm:[--why-body-size:15px]",
-
         "sm:[--why-description-gap:12px]",
-
         "sm:[--why-grid-gap:20px]",
 
-        /* =====================================
-           TABLET
-        ====================================== */
+        /* Tablet */
 
         "md:[--why-card-padding:28px]",
-
         "md:[--why-card-title:28px]",
-
         "md:[--why-body-size:16px]",
-
         "md:[--why-grid-gap:24px]",
 
-        /* =====================================
-           LAPTOP / TABLET LANDSCAPE
-        ====================================== */
+        /* Small laptop */
 
         "lg:[--why-card-padding:28px]",
-
         "lg:[--why-card-title:30px]",
 
-        /* =====================================
-           ORIGINAL FIGMA DESKTOP TOKENS
-        ====================================== */
+        /* Desktop and laptop */
 
-        "xl:[--why-card-padding:clamp(24px,2.2vw,44px)]",
-
-        "xl:[--why-card-title:clamp(28px,2.15vw,44px)]",
-
+        "xl:[--why-card-padding:clamp(20px,1.9vw,44px)]",
+        "xl:[--why-card-title:clamp(26px,2.15vw,44px)]",
         "xl:[--why-body-size:var(--platform-body-size,16px)]",
-
         "xl:[--why-description-gap:clamp(12px,1.3vw,24px)]",
-
         "xl:[--why-grid-gap:var(--card-gap,24px)]",
+
+        /* Stable row sizing */
+
+        "xl:[--why-row-height:clamp(280px,22vw,440px)]",
 
         /* Ultra-wide desktop */
 
         "min-[2048px]:[--why-card-padding:44px]",
-
         "min-[2048px]:[--why-card-title:44px]"
       )}
     >
@@ -698,102 +548,62 @@ export default function WhyChooseSection() {
         variant="hero"
         className="min-w-0"
       >
-        {/* =====================================
-            SECTION HEADING
-        ====================================== */}
+        {/* Section heading */}
 
         <h2
           id="why-choose-heading"
           className={cn(
             "section-heading",
-
             "m-0 w-full min-w-0",
-
             "font-sans font-semibold",
-
             "text-left text-black",
-
-            "leading-[1.2]",
-            "tracking-normal",
-
+            "leading-[1.2] tracking-normal",
             "wrap-break-word",
 
-            /* Mobile */
-
             "mb-6",
-
             "text-[clamp(28px,7.5vw,34px)]",
-
-            /* Large mobile */
 
             "sm:mb-8",
             "sm:text-[36px]",
 
-            /* Tablet */
-
             "md:mb-10",
             "md:text-[44px]",
 
-            /* Desktop */
-
             "xl:mb-[clamp(28px,3vw,60px)]",
-
             "xl:text-[length:var(--platform-heading-size,48px)]"
           )}
         >
           Why Choose Us?
         </h2>
 
-        {/* =====================================
-            RESPONSIVE BENTO GRID
-
-            Mobile:
-            1 column.
-
-            Tablet:
-            2 columns.
-
-            Desktop:
-            4 columns.
-
-            Grid rows grow with content.
-        ====================================== */}
+        {/* Responsive Bento grid */}
 
         <div
           className={cn(
-            "relative",
-
-            "grid",
+            "relative grid",
             "w-full min-w-0",
+            "items-stretch",
+            "auto-rows-auto",
+            "gap-[var(--why-grid-gap)]",
+
+            /* Mobile */
 
             "grid-cols-[minmax(0,1fr)]",
 
-            "items-stretch",
-
-            "gap-[var(--why-grid-gap)]",
-
-            /* Tablet */
+            /* Tablet and small laptops */
 
             "sm:grid-cols-[repeat(2,minmax(0,1fr))]",
 
-            /* Desktop Bento */
+            /* Desktop */
 
-            "xl:grid-cols-[repeat(4,minmax(0,1fr))]",
-
-            "xl:@container",
-
-            "xl:[--why-row-height:max(280px,21.6cqw)]"
+            "xl:grid-cols-[repeat(4,minmax(0,1fr))]"
           )}
         >
-          {/* Row 01 */}
-
           <PlatformCard />
 
           <TruckCard />
 
           <ShipmentCard />
-
-          {/* Row 02 */}
 
           <ConnectingCard />
 

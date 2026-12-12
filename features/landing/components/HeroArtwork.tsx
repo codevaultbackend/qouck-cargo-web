@@ -8,6 +8,13 @@ const ARTWORK_HEIGHT = 2048;
 
 const FRAME_DURATION = 1000 / 60;
 
+const HERO_PHONE_SIZES = [
+  "(max-width: 639px) 300px",
+  "(max-width: 1023px) 380px",
+  "(max-width: 2048px) 34vw",
+  "682px",
+].join(", ");
+
 interface AnimationMetrics {
   start: number;
   range: number;
@@ -641,17 +648,13 @@ export default function HeroArtwork() {
           motion-reduce:will-change-auto
         "
       >
+        <div className="quickcargo-hero-phone-entrance">
         <Image
           src="/images/landing/hero-phone.png"
           alt="Quick Cargo booking application displayed on a smartphone suspended from a cargo crane"
           width={ARTWORK_WIDTH}
           height={ARTWORK_HEIGHT}
-          sizes="
-            (max-width: 639px) 300px,
-            (max-width: 1023px) 380px,
-            (max-width: 2048px) 34vw,
-            682px
-          "
+          sizes={HERO_PHONE_SIZES}
           priority
           draggable={false}
           className="
@@ -661,7 +664,23 @@ export default function HeroArtwork() {
             object-contain object-top
           "
         />
+        </div>
       </div>
+      <style>{`
+        @keyframes quickcargo-hero-phone-drop {
+          0% { transform: translate3d(0, -110%, 0); }
+          76% { transform: translate3d(0, 0, 0); }
+          88% { transform: translate3d(0, -1.2%, 0); }
+          100% { transform: translate3d(0, 0, 0); }
+        }
+        .quickcargo-hero-phone-entrance {
+          width: 100%;
+          animation: quickcargo-hero-phone-drop 1100ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .quickcargo-hero-phone-entrance { animation: none; }
+        }
+      `}</style>
     </div>
   );
 }

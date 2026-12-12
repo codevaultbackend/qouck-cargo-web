@@ -1,20 +1,15 @@
 @import "tailwindcss";
 
-
 @theme inline {
-  --font-sans: var(--font-quick-cargo), Arial, sans-serif;
-  --font-urbanist: var(--font-quick-cargo), Arial, sans-serif;
-  --font-outfit: var(--font-outfit-loaded), Arial, sans-serif;
+  --font-sans: var(--font-quick-cargo, Arial), Arial, sans-serif;
+  --font-urbanist: var(--font-quick-cargo, Arial), Arial, sans-serif;
+  --font-outfit: var(--font-outfit-loaded, Arial), Arial, sans-serif;
 }
 /* =========================================================
    1. DESIGN SYSTEM — FIGMA TOKENS
 ========================================================= */
-
-@theme {
+@theme static {
   /* Colors */
-
-  
-
   --color-black: #000000;
   --color-white: #ffffff;
   --color-off-white: #f8f8f8;
@@ -22,10 +17,6 @@
   --color-stroke: #e8e8e8;
   --color-caption: #999999;
   --color-cargo-green: #08c900;
-
-  /* Font family — Urbanist */
-
-  
 
   /* Typography */
 
@@ -66,14 +57,14 @@
   --text-q-cta--font-weight: 600;
   --text-q-cta--letter-spacing: 0px;
 
-  --text-q-h3: 32px;
-  --text-q-h3--line-height: 1.2;
+  --text-q-h3: var(--text-h3);
+  --text-q-h3--line-height: var(--text-h3--line-height);
 
   --text-q-body-small: 14px;
   --text-q-body-small--line-height: 1.2;
 
-  --text-q-display: 118px;
-  --text-q-display--line-height: 1;
+  --text-q-display: var(--text-display);
+  --text-q-display--line-height: var(--text-display--line-height);
 
   /* Display — backward compatibility */
 
@@ -115,16 +106,45 @@
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Semantic utility aliases — existing palette remains unchanged. */
+@theme inline {
+  --color-background: var(--color-white);
+  --color-surface-muted: var(--color-off-white);
+  --color-text-primary: var(--color-black);
+  --color-text-muted: var(--color-muted-accessible);
+  --color-brand-primary: var(--color-cargo-green);
+  --color-border-default: var(--color-stroke);
+  --color-focus-ring: var(--color-black);
+}
+
+@theme static {
+  --color-muted-accessible: #666666;
+  --color-brand-text: #007a00;
+  --color-border-interactive: #767676;
+  --color-state-success: #166534;
+  --color-state-warning: #92400e;
+  --color-state-error: #b91c1c;
+  --ease-out-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 /* =========================================================
    2. GLOBAL LAYOUT TOKENS
 ========================================================= */
 
 :root {
+  /* Shared semantic layout and motion tokens. Existing values retained. */
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+  --duration-slow: 400ms;
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 4px;
+  --anchor-offset: 100px;
+  --touch-target-min: 44px;
+  --state-disabled-opacity: 0.5;
   --page-width: 1440px;
   --page-gutter: clamp(20px, 5vw, 72px);
 
-  --section-spacing: clamp(64px, 10vw, 160px);
+  --section-spacing: 120px;
 
   --card-gap: clamp(12px, 2vw, 24px);
   --card-padding: clamp(20px, 2.5vw, 32px);
@@ -133,9 +153,8 @@
 
   --navbar-height: 84px;
 
-
   /* =======================================================
-     HERO SECTION
+     HERO SECTION — LEGACY GLOBAL COMPONENT CONTRACT
   ======================================================= */
 
   /* Hero layout */
@@ -182,9 +201,8 @@
   --hero-lift-scale: 1;
   --hero-lift-scroll-ratio: 0.55;
 
-
   /* =======================================================
-     PLATFORM SECTION
+     PLATFORM SECTION — LEGACY GLOBAL COMPONENT CONTRACT
   ======================================================= */
 
   --platform-card-radius: 15px;
@@ -261,16 +279,10 @@
 
   /* Static image to GIF transition */
 
-  --platform-media-duration: 240ms;
+  --platform-media-duration: var(--duration-normal);
 
-  --platform-media-ease: cubic-bezier(
-    0.22,
-    1,
-    0.36,
-    1
-  );
+  --platform-media-ease: var(--ease-out-standard);
 }
-
 
 /* =========================================================
    3. GLOBAL BASE STYLES
@@ -283,7 +295,7 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 100px;
+    scroll-padding-top: var(--anchor-offset);
   }
 
   body {
@@ -308,8 +320,8 @@
 
   button:focus-visible,
   a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
+    outline: var(--focus-outline-width) solid currentColor;
+    outline-offset: var(--focus-outline-offset);
   }
 
   img,
@@ -323,7 +335,6 @@
     color: var(--color-white);
   }
 }
-
 
 /* =========================================================
    4. SHARED REUSABLE COMPONENT STYLES
@@ -412,11 +423,22 @@
   }
 }
 
+/* Opt-in accessible helpers; migrate existing components deliberately. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: var(--focus-outline-width) solid currentColor;
+    outline-offset: var(--focus-outline-offset);
+  }
+}
+
+@utility touch-target {
+  min-inline-size: var(--touch-target-min);
+  min-block-size: var(--touch-target-min);
+}
 
 /* =========================================================
    5. RESPONSIVE DESIGN TOKENS
 ========================================================= */
-
 
 /* Large desktop — 1536px and above */
 
@@ -428,7 +450,6 @@
   }
 }
 
-
 /* Ultra-wide desktop — 2048px and above */
 
 @media (min-width: 2048px) {
@@ -439,10 +460,9 @@
   }
 }
 
-
 /* Laptop — 1024px to 1279px */
 
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (width < 1280px) {
   :root {
     /* Hero layout */
 
@@ -467,10 +487,9 @@
   }
 }
 
-
 /* Tablet — 1023px and below */
 
-@media (max-width: 1023px) {
+@media (width < 1024px) {
   :root {
     /* Hero layout */
 
@@ -500,10 +519,9 @@
   }
 }
 
-
 /* Mobile — 767px and below */
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   :root {
     /* Navbar */
 
@@ -547,10 +565,9 @@
   }
 }
 
-
 /* Compact mobile — 479px and below */
 
-@media (max-width: 479px) {
+@media (width < 480px) {
   :root {
     /* Hero layout */
 
@@ -576,10 +593,9 @@
   }
 }
 
-
 /* Extra-small mobile — 359px and below */
 
-@media (max-width: 359px) {
+@media (width < 360px) {
   :root {
     /* Hero layout */
 
@@ -604,7 +620,6 @@
     --platform-card-min-height: 420px;
   }
 }
-
 
 /* =========================================================
    6. ACCESSIBILITY & REDUCED MOTION
