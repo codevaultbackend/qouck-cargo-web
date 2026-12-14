@@ -4,7 +4,7 @@ import Container from "@/components/ui/Container";
 import { cn } from "@/lib/utils";
 
 const assets = {
-  crane: "/images/landing/crane-hook.png",
+  crane: "/images/landing/cargo-crane.svg",
   truck: "/images/landing/open-truck.png",
   directions: "/images/landing/directions.png",
   connecting: "/images/landing/connecting.png",

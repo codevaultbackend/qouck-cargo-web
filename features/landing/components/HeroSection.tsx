@@ -26,6 +26,107 @@ const actionClassName = `
   focus-visible:ring-offset-4
 `;
 
+const parcelAnimationStyles = `
+  @keyframes quickcargo-parcel-drop {
+    0% {
+      opacity: 0;
+      transform:
+        translate3d(0, -110vh, 0)
+        rotate(-24deg)
+        scale(0.96);
+    }
+
+    8% {
+      opacity: 1;
+    }
+
+    46% {
+      opacity: 1;
+      transform:
+        translate3d(0, 0.035em, 0)
+        rotate(7deg)
+        scale(1.025, 0.975);
+
+      animation-timing-function:
+        cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    60% {
+      transform:
+        translate3d(0, -0.12em, 0)
+        rotate(-8deg)
+        scale(0.99, 1.01);
+
+      animation-timing-function:
+        cubic-bezier(0.55, 0, 1, 0.45);
+    }
+
+    73% {
+      transform:
+        translate3d(0, 0, 0)
+        rotate(4deg)
+        scale(1);
+
+      animation-timing-function: ease-out;
+    }
+
+    84% {
+      transform:
+        translate3d(0, -0.025em, 0)
+        rotate(-2.5deg)
+        scale(1);
+    }
+
+    93% {
+      transform:
+        translate3d(0, 0, 0)
+        rotate(1deg)
+        scale(1);
+    }
+
+    100% {
+      opacity: 1;
+      transform:
+        translate3d(0, 0, 0)
+        rotate(0deg)
+        scale(1);
+    }
+  }
+
+  #hero .quickcargo-parcel-entrance {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    transform-origin: 50% 75%;
+
+    animation-name: quickcargo-parcel-drop;
+    animation-duration: 1450ms;
+    animation-delay: 120ms;
+    animation-timing-function:
+      cubic-bezier(0.55, 0, 0.85, 0.6);
+    animation-iteration-count: 1;
+    animation-fill-mode: backwards;
+
+    backface-visibility: hidden;
+  }
+
+  @media (max-width: 767px) {
+    #hero .quickcargo-parcel-entrance {
+      animation-duration: 1250ms;
+      animation-delay: 80ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hero .quickcargo-parcel-entrance {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+`;
+
 export default function HeroSection() {
   return (
     <section
@@ -40,6 +141,9 @@ export default function HeroSection() {
         bg-white
       "
     >
+      {/* Independent parcel animation */}
+      <style>{parcelAnimationStyles}</style>
+
       <Container
         variant="hero"
         className="
@@ -156,8 +260,9 @@ export default function HeroSection() {
                 Ship
               </span>
 
-              {/* Decorative parcel */}
+              {/* Decorative parcel slot */}
               <span
+                aria-hidden="true"
                 className="
                   pointer-events-none
                   relative
@@ -171,20 +276,8 @@ export default function HeroSection() {
                   select-none
                 "
               >
-                <Image
-                  src="/images/landing/herobox.png"
-                  alt=""
-                  width={240}
-                  height={240}
-                  loading="eager"
-                  draggable={false}
-                  sizes="
-                    (max-width: 479px) 80px,
-                    (max-width: 767px) 120px,
-                    (max-width: 1023px) 140px,
-                    (max-width: 1535px) 220px,
-                    300px
-                  "
+                {/* Static positioning layer */}
+                <span
                   className="
                     pointer-events-none
                     absolute
@@ -193,6 +286,7 @@ export default function HeroSection() {
                     top-[var(--hero-parcel-position)]
                     left-[calc(50%_+_var(--hero-parcel-shift))]
 
+                    block
                     size-[var(--hero-parcel-size)]
                     max-w-none
 
@@ -200,9 +294,41 @@ export default function HeroSection() {
                     -translate-y-1/2
 
                     select-none
-                    object-contain
                   "
-                />
+                >
+                  {/* Independent animated layer */}
+                  <span
+                    className="
+                      quickcargo-parcel-entrance
+                      pointer-events-none
+                      select-none
+                    "
+                  >
+                    <Image
+                      src="/images/landing/herobox.png"
+                      alt=""
+                      width={240}
+                      height={240}
+                      loading="eager"
+                      draggable={false}
+                      sizes="
+                        (max-width: 479px) 80px,
+                        (max-width: 767px) 120px,
+                        (max-width: 1023px) 140px,
+                        (max-width: 1535px) 220px,
+                        300px
+                      "
+                      className="
+                        pointer-events-none
+                        block
+                        size-full
+                        max-w-none
+                        select-none
+                        object-contain
+                      "
+                    />
+                  </span>
+                </span>
               </span>
 
               <span
